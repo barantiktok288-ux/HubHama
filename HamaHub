@@ -1,0 +1,120 @@
+-- 🔥 HamaHub Duels Mobile GUI with Emojis
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+local root = char:WaitForChild("HumanoidRootPart")
+local RunService = game:GetService("RunService")
+
+-- Settings
+local AutoDuel = false
+local AutoLock = false
+local StealSpeed = 30
+local ReturnSpeed = 15
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0, 450, 0, 600)
+frame.Position = UDim2.new(0.05,0,0.05,0)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Active = true
+frame.Draggable = true
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Size = UDim2.new(1,0,0,60)
+title.Text = "🔥 HamaHub Duels 🔥"
+title.TextScaled = true
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1,1,1)
+
+-- Status Display
+local statusDisplay = Instance.new("TextLabel")
+statusDisplay.Parent = frame
+statusDisplay.Size = UDim2.new(0.9,0,0,60)
+statusDisplay.Position = UDim2.new(0.05,0,0.08,0)
+statusDisplay.TextScaled = true
+statusDisplay.BackgroundTransparency = 0.5
+statusDisplay.BackgroundColor3 = Color3.fromRGB(50,50,50)
+statusDisplay.TextColor3 = Color3.fromRGB(255,255,0)
+statusDisplay.Text = "🎯 Auto Duel: OFF\n🔒 Auto Lock: OFF"
+
+local function showStatus()
+    statusDisplay.Text = "🎯 Auto Duel: "..(AutoDuel and "ON" or "OFF")..
+                         "\n🔒 Auto Lock: "..(AutoLock and "ON" or "OFF")
+end
+
+-- Auto Duel Toggle Button
+local autoDuelBtn = Instance.new("TextButton")
+autoDuelBtn.Parent = frame
+autoDuelBtn.Size = UDim2.new(0.8,0,0,50)
+autoDuelBtn.Position = UDim2.new(0.1,0,0.25,0)
+autoDuelBtn.Text = "🎯 Toggle Auto Duel"
+autoDuelBtn.TextScaled = true
+
+autoDuelBtn.MouseButton1Click:Connect(function()
+    AutoDuel = not AutoDuel
+    showStatus()
+end)
+
+-- Auto Lock Toggle Button
+local autoLockBtn = Instance.new("TextButton")
+autoLockBtn.Parent = frame
+autoLockBtn.Size = UDim2.new(0.8,0,0,50)
+autoLockBtn.Position = UDim2.new(0.1,0,0.38,0)
+autoLockBtn.Text = "🔒 Toggle Auto Lock"
+autoLockBtn.TextScaled = true
+
+autoLockBtn.MouseButton1Click:Connect(function()
+    AutoLock = not AutoLock
+    showStatus()
+end)
+
+-- Steal / Return Speed Boxes with Emoji
+local stealBox = Instance.new("TextBox")
+stealBox.Parent = frame
+stealBox.Size = UDim2.new(0.8,0,0,40)
+stealBox.Position = UDim2.new(0.1,0,0.51,0)
+stealBox.PlaceholderText = "💨 Steal Speed 1-50"
+stealBox.TextScaled = true
+stealBox.Text = tostring(StealSpeed)
+stealBox.FocusLost:Connect(function()
+    local v = tonumber(stealBox.Text)
+    if v then StealSpeed = math.clamp(v,1,50) end
+end)
+
+local returnBox = Instance.new("TextBox")
+returnBox.Parent = frame
+returnBox.Size = UDim2.new(0.8,0,0,40)
+returnBox.Position = UDim2.new(0.1,0,0.61,0)
+returnBox.PlaceholderText = "🏃 Return Speed 1-30"
+returnBox.TextScaled = true
+returnBox.Text = tostring(ReturnSpeed)
+returnBox.FocusLost:Connect(function()
+    local v = tonumber(returnBox.Text)
+    if v then ReturnSpeed = math.clamp(v,1,30) end
+end)
+
+-- Auto Duel + Auto Lock Loop
+spawn(function()
+    local basePos = root.Position
+    local brainPos = root.Position + Vector3.new(0,0,20)
+    while true do
+        RunService.RenderStepped:Wait()
+        if AutoDuel then
+            humanoid.WalkSpeed = StealSpeed
+            humanoid:MoveTo(brainPos)
+            repeat RunService.RenderStepped:Wait() until (root.Position - brainPos).Magnitude < 3
+            humanoid.WalkSpeed = ReturnSpeed
+            humanoid:MoveTo(basePos)
+            repeat RunService.RenderStepped:Wait() until (root.Position - basePos).Magnitude < 3
+        end
+        if AutoLock then
+            humanoid:MoveTo(brainPos)
+        end
+    end
+end)
